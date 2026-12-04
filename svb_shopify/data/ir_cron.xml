@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Runs every minute and also right after a new job is queued (_trigger). -->
+    <record id="cron_process_jobs" model="ir.cron">
+        <field name="name">Shopify: procesar la cola de sincronización</field>
+        <field name="model_id" ref="model_svb_shopify_job"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+    </record>
+
+    <!-- Without a public URL webhooks cannot reach a laptop, so orders are polled.
+         In production keep it as a safety net (e.g. every 15 minutes). -->
+    <record id="cron_pull_orders" model="ir.cron">
+        <field name="name">Shopify: traer pedidos nuevos</field>
+        <field name="model_id" ref="model_svb_shopify_job"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_pull_orders()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+    </record>
+
+</odoo>

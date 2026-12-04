@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="svb_shopify_job_list" model="ir.ui.view">
+        <field name="name">svb.shopify.job.list</field>
+        <field name="model">svb.shopify.job</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="state == 'failed'" decoration-muted="state == 'done'"
+                  decoration-info="state == 'pending'">
+                <header>
+                    <button name="action_push_all_stock" type="object" string="Enviar todo el stock a Shopify"
+                            display="always"/>
+                    <button name="action_pull_orders_now" type="object" string="Traer pedidos ahora"
+                            display="always"/>
+                    <button name="action_retry" type="object" string="Reintentar"/>
+                </header>
+                <field name="create_date" string="Creado"/>
+                <field name="kind"/>
+                <field name="source"/>
+                <field name="product_id"/>
+                <field name="shopify_name"/>
+                <field name="sale_order_id"/>
+                <field name="state" widget="badge" decoration-danger="state == 'failed'"
+                       decoration-success="state == 'done'" decoration-info="state == 'pending'"/>
+                <field name="attempts" optional="show"/>
+                <field name="result"/>
+                <field name="last_error" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="svb_shopify_job_form" model="ir.ui.view">
+        <field name="name">svb.shopify.job.form</field>
+        <field name="model">svb.shopify.job</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_retry" type="object" string="Reintentar" class="btn-primary"
+                            invisible="state == 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="source"/>
+                            <field name="product_id" invisible="kind != 'stock'"/>
+                            <field name="shopify_name" invisible="kind != 'order'"/>
+                            <field name="shopify_ref" invisible="kind != 'order'"/>
+                            <field name="sale_order_id" invisible="kind != 'order'"/>
+                        </group>
+                        <group>
+                            <field name="create_date" string="Creado"/>
+                            <field name="attempts"/>
+                            <field name="next_try" invisible="state != 'pending'"/>
+                            <field name="done_at" invisible="state != 'done'"/>
+                            <field name="result"/>
+                        </group>
+                    </group>
+                    <field name="last_error" invisible="not last_error"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="svb_shopify_job_search" model="ir.ui.view">
+        <field name="name">svb.shopify.job.search</field>
+        <field name="model">svb.shopify.job</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="shopify_name"/>
+                <filter name="pending" string="En cola" domain="[('state', '=', 'pending')]"/>
+                <filter name="failed" string="Error" domain="[('state', '=', 'failed')]"/>
+                <separator/>
+                <filter name="stock" string="Stock" domain="[('kind', '=', 'stock')]"/>
+                <filter name="orders" string="Pedidos" domain="[('kind', '=', 'order')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="svb_shopify_job_action" model="ir.actions.act_window">
+        <field name="name">Cola de sincronización Shopify</field>
+        <field name="res_model">svb.shopify.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">La cola está vacía</p>
+            <p>Cualquier cambio de stock en el almacén o un pedido nuevo en Shopify aparece aquí como tarea.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_svb_shopify" name="Shopify" parent="stock.menu_stock_root" sequence="90"/>
+    <menuitem id="menu_svb_shopify_jobs" name="Cola de sincronización" parent="menu_svb_shopify"
+              action="svb_shopify_job_action" sequence="10"/>
+
+</odoo>
