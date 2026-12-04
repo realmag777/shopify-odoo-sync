@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- For integration and API accounts that only read: products, stock, sales orders and the sync queue.
+         The standard "Sales / User" and "Inventory / User" groups also let an account change order prices,
+         cancel orders and adjust stock, and with this module a stock change in Odoo is pushed to Shopify. -->
+    <record id="group_integration_readonly" model="res.groups">
+        <field name="name">Shopify sync: integración (solo lectura)</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+    </record>
+
+</odoo>

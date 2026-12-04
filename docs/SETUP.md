@@ -93,6 +93,6 @@ Every webhook is checked with HMAC-SHA256 and the client secret; a wrong or miss
 - [ ] Database manager closed: `list_db = False` (see [SECURITY.md](SECURITY.md#hardening-a-live-odoo)).
 - [ ] Odoo behind HTTPS (nginx or similar) with `proxy_mode = True`.
 - [ ] Poll cron moved to every 15 minutes once the webhook is registered.
-- [ ] Integration / API users get only the rights they need: whoever can adjust stock in Odoo also sets the stock in Shopify (see [SECURITY.md](SECURITY.md)).
+- [ ] Integration / API users get the group **Shopify sync: integración (solo lectura)** instead of Sales / Inventory / Purchase user groups: whoever can adjust stock in Odoo also sets the stock in Shopify. Check with `tools/rights-check.py` (see [SECURITY.md](SECURITY.md)).
 - [ ] Someone watches the queue for `Error` jobs (filter *Error* in the queue list).
 - [ ] A backup of the database before the first full stock push.

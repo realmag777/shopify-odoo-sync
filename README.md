@@ -18,6 +18,7 @@ It lives entirely inside Odoo, in Python. No middleware server, no paid connecto
 - **Retries you can see.** A failed job is retried after 1, 2, 4 and 8 minutes; after the 5th attempt it stays in **Error** with the message, in a list a person reads (*Inventory → Shopify → Cola de sincronización*), with a **Retry** button.
 - **The webhook body is not trusted.** The webhook is checked with HMAC-SHA256 (the app's client secret), and only the order ID is taken from it. The order itself is always read again from the Shopify Admin API, so a forged or altered body cannot change prices or totals.
 - **Idempotent.** An order is matched by its Shopify ID and by `client_order_ref = "Shopify #1001"`: repeated webhooks, a webhook and the poll at the same time, or a manual re-run never create a second order.
+- **Least privilege for integrations.** Whoever can change stock in Odoo also sets the stock in Shopify, so API accounts get the module's read-only group (*Shopify sync: integración (solo lectura)*) instead of the Sales / Inventory / Purchase user groups. `tools/rights-check.py` proves it for your own user.
 - **Totals match to the cent.** When the shop's prices include VAT, the order lines go into Odoo with the shop's gross prices and an "included" twin of the sale tax (same accounts and tax grids), so Odoo splits base and tax exactly like Shopify did. Dividing by 1.21 and rounding lost a cent per line.
 
 ## Requirements
@@ -58,7 +59,7 @@ Full step-by-step instructions: [docs/SETUP.md](docs/SETUP.md).
 | [docs/USAGE.md](docs/USAGE.md) | Day-to-day: the queue screen, buttons, what errors mean, how to test it by hand |
 | [docs/SECURITY.md](docs/SECURITY.md) | What was attacked and how it held, the hardening advice for a live Odoo |
 | [CHANGELOG.md](CHANGELOG.md) | Versions |
-| [tools/](tools/) | Node.js helper scripts: queue viewer, signed webhook sender, webhook security check |
+| [tools/](tools/) | Node.js helper scripts (queue viewer, signed webhook sender, webhook security check) and `rights-check.py` for Odoo user rights |
 
 ## Limitations
 

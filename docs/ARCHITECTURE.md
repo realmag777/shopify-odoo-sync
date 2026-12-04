@@ -9,7 +9,7 @@ svb_shopify/
   models/product_product.py  cached Shopify inventory item ID per product (so a SKU is looked up once)
   controllers/main.py        webhook endpoint /svb_shopify/webhook/orders
   data/ir_cron.xml           two crons: process the queue, poll new orders (every minute)
-  security/ir.access.csv     Inventory users read the queue, Inventory managers manage it
+  security/                  read-only integration group; Inventory users read the queue, Inventory managers manage it
   views/…                    queue list, form, search filters, menu Inventory -> Shopify
 ```
 

@@ -52,3 +52,13 @@ node tools/security-check.mjs gid://shopify/Order/1234567890 "#1001" # forged/re
 ```
 
 `security-check.mjs` needs an order that is already in Odoo: it then proves that forged requests get `401` and that the real signed webhook, repeated, creates nothing new.
+
+## Checking an API user's rights
+
+`tools/rights-check.py` runs inside Odoo (not Node): set `LOGIN`, `SKU` and `DRAFT_PURCHASES` at the top, then
+
+```bash
+odoo shell -d <database> --no-http < tools/rights-check.py
+```
+
+With the official Docker image, copy the file into the container first and add the database connection options (`--db_host`, `--db_user`, `--db_password`). Every try is rolled back; the last line says how many holes were found.

@@ -1,3 +1,12 @@
 id,name,model_id,group_id/id,operation,domain
 access_svb_shopify_job_user,svb.shopify.job user,svb.shopify.job,stock.group_stock_user,r,
 access_svb_shopify_job_manager,svb.shopify.job manager,svb.shopify.job,stock.group_stock_manager,crud,
+access_svb_readonly_product_template,product.template integration read-only,product.template,group_integration_readonly,r,
+access_svb_readonly_product_product,product.product integration read-only,product.product,group_integration_readonly,r,
+access_svb_readonly_stock_quant,stock.quant integration read-only,stock.quant,group_integration_readonly,r,
+access_svb_readonly_stock_location,stock.location integration read-only,stock.location,group_integration_readonly,r,
+access_svb_readonly_stock_warehouse,stock.warehouse integration read-only,stock.warehouse,group_integration_readonly,r,
+access_svb_readonly_stock_move,stock.move integration read-only,stock.move,group_integration_readonly,r,
+access_svb_readonly_sale_order,sale.order integration read-only,sale.order,group_integration_readonly,r,
+access_svb_readonly_sale_order_line,sale.order.line integration read-only,sale.order.line,group_integration_readonly,r,
+access_svb_readonly_job,svb.shopify.job integration read-only,svb.shopify.job,group_integration_readonly,r,

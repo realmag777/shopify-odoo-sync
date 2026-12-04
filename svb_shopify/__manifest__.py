@@ -1,6 +1,6 @@
 {
     'name': 'San Vicente Bio: Shopify sync',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'summary': 'Two-way sync with Shopify: Odoo stock -> Shopify, Shopify orders -> Odoo, through a job queue',
     'description': """
 Odoo is the source of truth for stock, Shopify for orders.
@@ -22,6 +22,7 @@ nothing secret is stored in the database.
     'license': 'Other OSI approved licence',
     'depends': ['sale_stock'],
     'data': [
+        'security/svb_shopify_groups.xml',
         'security/ir.access.csv',
         'data/ir_cron.xml',
         'views/svb_shopify_job_views.xml',

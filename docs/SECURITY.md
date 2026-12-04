@@ -10,7 +10,7 @@ The integration was attacked on its own test bench (local Odoo 20, a Shopify dev
 | 2 | Replaying a real signed webhook (3 times) | **Protected** | every reply `200`, zero new jobs, still one sale order; also checked for an order not yet in Odoo: first call creates the job, repeats are ignored |
 | 3 | Signed webhook whose body says the total is `0.01` | **Protected** | the handler takes only the order ID; the job read the order from the Admin API and created it with the real total (40.62 €, difference 0.00) |
 | 4 | Odoo API calls without a key or with a wrong key | **Protected** | JSON-2 API `401`; legacy `/jsonrpc` with a wrong password `Access Denied` |
-| 5 | A restricted Odoo user trying to change prices, delete records, touch the queue, make itself admin | **Mostly protected, one gap** | see below |
+| 5 | A restricted Odoo user trying to change prices, delete records, touch the queue, make itself admin | **Protected since 20.0.1.2.0** (a gap in 1.1.0) | see below |
 | 6 | Odoo database manager `/web/database/manager` | **Protected after `list_db = False`** | page shows "The database manager has been disabled"; list → `Access Denied`; backup and drop → `403` |
 
 Run checks 1–3 yourself: `node tools/security-check.mjs <order GID> "<name>"` (see [USAGE.md](USAGE.md)).
@@ -29,9 +29,25 @@ Denied, as expected: change a product's price or cost, delete a product, a sale 
 | cancel a paid sale order imported from Shopify | Odoo delivery cancelled, Shopify order still paid |
 | apply an inventory adjustment | stock 17 → 999, and this module queued the push of 999 to Shopify |
 
-The cause is not this module: the standard Odoo groups *Sales / User* and *Inventory / User* include those rights. But the module makes it matter more: **whoever can change stock in Odoo also sets the available quantity in Shopify** (overselling, or products shown as sold out).
+The cause is not the sync code: the standard Odoo groups *Sales / User* and *Inventory / User* include those rights, and *Purchase / User* can validate any delivery or receipt. But the module makes it matter more: **whoever can change stock in Odoo also sets the available quantity in Shopify** (overselling, or products shown as sold out).
 
-What to do: never give integration or API accounts Sales or Inventory user groups "to be able to read"; give them a group with read-only access to exactly the models they read.
+**Fix (20.0.1.2.0).** The module now ships a group **Shopify sync: integración (solo lectura)** (`svb_shopify.group_integration_readonly`): internal user plus read-only access to products, stock (quants, locations, warehouses, moves), sale orders and lines, and the sync queue. Give integration and API accounts this group *instead of* the Sales / Inventory / Purchase user groups. If an account must also create draft purchase orders, give it a narrow group of your own with create/update rights on `purchase.order` and `purchase.order.line` limited by the domain `[('state', '=', 'draft')]` (in Odoo 20 the domain goes straight into `ir.access.csv`), not *Purchase / User*.
+
+Re-test after the fix, same user, same 24 actions, everything rolled back:
+
+| Action | 1.1.0 (standard groups) | 1.2.0 (read-only group + draft purchases) |
+|---|---|---|
+| read products, stock, sale orders, sync queue | allowed | allowed |
+| create a draft purchase order | allowed | allowed |
+| change the line price on a confirmed sale order | **allowed** | denied |
+| cancel a confirmed sale order | **allowed** | denied |
+| create a sale order | **allowed** | denied |
+| set an inventory quantity / apply the adjustment | **allowed** | denied |
+| validate a delivery or receipt | **allowed** | denied |
+| confirm a purchase order, change a confirmed one | **allowed** | denied |
+| everything else in the list above | denied | denied |
+
+Run the same check for your own API user: set `LOGIN` and `SKU` at the top of `tools/rights-check.py`, then `odoo shell -d <database> --no-http < tools/rights-check.py`. It prints `HOLE` for every action whose outcome is not what a read-only integration user should get, and rolls everything back.
 
 ## Design choices that keep it safe
 
@@ -59,6 +75,6 @@ What to do: never give integration or API accounts Sales or Inventory user group
    ```
 
 4. **HTTPS only**, `proxy_mode = True` behind the proxy, and rate limits on `/web/login` and the webhook URL.
-5. **Least privilege for integration users**, see point 5 above.
+5. **Least privilege for integration users**: the read-only group from point 5, checked with `tools/rights-check.py`.
 
 Safe way to change `odoo.conf` on a server: copy it first (`cp odoo.conf odoo.conf.bak`), change one line, restart (`systemctl restart odoo`), check that login and daily work still function; if not, put the copy back and restart.
